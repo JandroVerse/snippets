@@ -1,0 +1,20 @@
+{
+  "snippets": [
+    {
+      "title": "ESP32 Button (ON/OFF)",
+      "code": "#include <WiFi.h>\n#include <WebServer.h>\n\nconst char* ssid = \"YOUR_WIFI\";\nconst char* password = \"YOUR_PASS\";\n\nWebServer server(80);\nconst int LED_PIN = 2;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  WiFi.begin(ssid, password);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n\n  server.on(\"/on\", []() { digitalWrite(LED_PIN, HIGH); server.send(200, \"text/plain\", \"ON\"); });\n  server.on(\"/off\", []() { digitalWrite(LED_PIN, LOW); server.send(200, \"text/plain\", \"OFF\"); });\n  server.begin();\n}\n\nvoid loop() { server.handleClient(); }\n"
+    },
+    {
+      "title": "ESP32 Slider (val=0-255)",
+      "code": "#include <WiFi.h>\n#include <WebServer.h>\n\nconst char* ssid = \"YOUR_WIFI\";\nconst char* password = \"YOUR_PASS\";\n\nWebServer server(80);\nconst int PWM_PIN = 2;\n\nvoid setup() {\n  ledcAttach(PWM_PIN, 5000, 8); // 0-255\n  WiFi.begin(ssid, password);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n\n  server.on(\"/dim\", []() {\n    if (server.hasArg(\"val\")) {\n      int v = server.arg(\"val\").toInt();\n      ledcWrite(PWM_PIN, v);\n    }\n    server.send(200, \"text/plain\", \"OK\");\n  });\n  server.begin();\n}\n\nvoid loop() { server.handleClient(); }\n"
+    },
+    {
+      "title": "ESP8266 Button (ON/OFF)",
+      "code": "#include <ESP8266WiFi.h>\n#include <ESP8266WebServer.h>\n\nconst char* ssid = \"YOUR_WIFI\";\nconst char* password = \"YOUR_PASS\";\n\nESP8266WebServer server(80);\nconst int LED_PIN = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  WiFi.begin(ssid, password);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n\n  server.on(\"/on\", []() { digitalWrite(LED_PIN, LOW); server.send(200, \"text/plain\", \"ON\"); });\n  server.on(\"/off\", []() { digitalWrite(LED_PIN, HIGH); server.send(200, \"text/plain\", \"OFF\"); });\n  server.begin();\n}\n\nvoid loop() { server.handleClient(); }\n"
+    },
+    {
+      "title": "ESP8266 Slider (val=0-1023)",
+      "code": "#include <ESP8266WiFi.h>\n#include <ESP8266WebServer.h>\n\nconst char* ssid = \"YOUR_WIFI\";\nconst char* password = \"YOUR_PASS\";\n\nESP8266WebServer server(80);\nconst int PWM_PIN = D1; // change as needed\n\nvoid setup() {\n  pinMode(PWM_PIN, OUTPUT);\n  WiFi.begin(ssid, password);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n\n  server.on(\"/dim\", []() {\n    if (server.hasArg(\"val\")) {\n      int v = server.arg(\"val\").toInt();\n      analogWrite(PWM_PIN, v); // 0-1023 on ESP8266\n    }\n    server.send(200, \"text/plain\", \"OK\");\n  });\n  server.begin();\n}\n\nvoid loop() { server.handleClient(); }\n"
+    }
+  ]
+}
